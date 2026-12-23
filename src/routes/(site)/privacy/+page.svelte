@@ -1,6 +1,6 @@
 <section class="hero">
 	<h1>Privacy Policy</h1>
-	<p>Last updated: October 25, 2026</p>
+	<p>Last updated: December 22, 2026</p>
 </section>
 <section>
 	<p>
@@ -104,6 +104,13 @@
 		phone number, the delivery address (for rentals), the dates, times and options You choose, and any notes You add. We use this information to
 		confirm, deliver and manage Your booking, and to email You about it, including a confirmation and a reminder before Your booking. No payment
 		details are collected on the Website.
+	</p>
+	<h4>Signed Agreements and Waivers</h4>
+	<p>
+		After booking, We ask You (and, for drop-in sessions, each person in Your group) to sign Our rental agreement or liability waiver online. We
+		record the name You type as Your signature, the statements You agree to, the date and time You sign, the IP address and browser You sign from,
+		and, for rentals, Your date of birth and the delivery location. We keep this as a record of the agreement and use it only to manage Your booking
+		and to respond to any claims or disputes about it.
 	</p>
 	<h4>Usage Data</h4>
 	<p>Usage Data is collected automatically when using the Service.</p>
@@ -264,6 +271,15 @@
 		legal obligations:
 	</p>
 	<ul>
+		<li>
+			<p>Signed Agreements and Waivers</p>
+			<ul>
+				<li>
+					Signed rental agreements and liability waivers: kept for as long as they may be needed to respond to legal claims about the booking, which
+					can be several years after it ends. They are not used for any other purpose.
+				</li>
+			</ul>
+		</li>
 		<li>
 			<p>Account Information</p>
 			<ul>

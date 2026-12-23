@@ -137,6 +137,10 @@ export const sections: Section[] = [
 						text: "Use “Type” to show only rentals or only drop-ins, and “Search” to find a customer by part of their name, email or phone number, then press “Apply”. Each type shows at most 100 bookings; if you hit that, search to narrow the list."
 					},
 					{
+						type: "p",
+						text: "Under Upcoming and Requests, a dashed badge under the status (“Agreement not signed”, “Waiver not signed” or e.g. “Waivers: 1 of 3”) marks bookings still waiting for signatures."
+					},
+					{
 						type: "note",
 						text: "A request you never answered stays under Requests even after its date has passed, and also shows under Past marked “pending”. Decline or cancel old requests to tidy them up."
 					}
@@ -152,7 +156,7 @@ export const sections: Section[] = [
 					},
 					{
 						type: "p",
-						text: "The Customer card has their name, phone (tap to call), email (tap to email) and any notes they left when booking. The bottom line shows when it was booked and a short reference number."
+						text: "The Customer card has their name, phone (tap to call), email (tap to email) and any notes they left when booking. Below it, the “Rental agreement” or “Liability waivers” card shows who has signed (see “Checking who has signed”). The bottom line shows when it was booked and a short reference number."
 					}
 				]
 			},
@@ -189,7 +193,7 @@ export const sections: Section[] = [
 				blocks: [
 					{
 						type: "p",
-						text: "“Resend … email” in the Actions card sends the customer the email for the booking's current status again (request received, confirmed, declined or cancelled). Use it when a customer says they never got it; ask them to check their junk folder first."
+						text: "“Resend … email” in the Actions card sends the customer the email for the booking's current status again (request received, confirmed, declined or cancelled). Use it when a customer says they never got it; ask them to check their junk folder first. If the booking still needs signatures, the request received and confirmed emails include the signing button."
 					}
 				]
 			},
@@ -223,6 +227,102 @@ export const sections: Section[] = [
 					{
 						type: "note",
 						text: "Cancel first: the old booking holds its dates until it's cancelled, so a new booking on overlapping dates would be refused."
+					}
+				]
+			}
+		]
+	},
+	{
+		id: "agreements",
+		title: "Agreements and waivers",
+		icon: "draw",
+		articles: [
+			{
+				id: "who-signs",
+				title: "Who signs what",
+				blocks: [
+					{
+						type: "list",
+						items: [
+							"Private rentals: the person who booked signs the Rental Agreement, once. It also asks for their date of birth and the delivery location (filled in from the booking's address).",
+							"Drop-in sessions: every person in the group signs the Liability Waiver. A booking for 4 people needs 4 signatures, all through the same link."
+						]
+					},
+					{
+						type: "p",
+						text: "The wording is the same as your paper forms. Instead of initialling each line, the customer ticks every statement, types their full name and ticks “I agree that typing my name above is my electronic signature”. They can't sign until every statement is ticked."
+					},
+					{
+						type: "note",
+						text: "Signing never blocks a booking: you can approve a request whether or not it's signed. Check the waiver card before drop-off or the session, and chase anyone who hasn't signed."
+					}
+				]
+			},
+			{
+				id: "how-customers-sign",
+				title: "How customers sign",
+				blocks: [
+					{
+						type: "p",
+						text: "Signing happens after booking, so it never slows down the booking itself. Each booking has its own signing link, which customers reach from:"
+					},
+					{
+						type: "list",
+						items: [
+							"the booking window, right after they book: “Sign the rental agreement” or “Sign the waiver”,",
+							"the request received, confirmed and reminder emails, which have the same button until everyone has signed, and",
+							"a link you send them yourself (see “Checking who has signed”)."
+						]
+					},
+					{
+						type: "p",
+						text: "On a drop-in for more than one person, the signing page shows how many have signed (e.g. “2 of 4 people have signed”) and a “Share this link” button, so the person who booked can send it to their group. After a rental agreement is signed, the page shows the “Using your sauna” tips: lighting the fire, safety, and Colwyn's phone number."
+					},
+					{
+						type: "p",
+						text: "Once a booking is declined or cancelled, its link just says there's nothing to sign."
+					}
+				]
+			},
+			{
+				id: "checking-signatures",
+				title: "Checking who has signed",
+				blocks: [
+					{
+						type: "p",
+						text: "On the Bookings page, Upcoming and Requests show a dashed badge under the status while signatures are missing: “Agreement not signed”, “Waiver not signed”, or “Waivers: 1 of 3” for a group that's partly signed."
+					},
+					{
+						type: "p",
+						text: "On a booking's page, the “Rental agreement” or “Liability waivers” card shows “Signed”, “Not signed” or e.g. “2 of 4 signed”, and lists each person who signed and when. While signatures are missing it also has “Copy signing link”, which copies the booking's link so you can paste it into a text or email."
+					},
+					{
+						type: "p",
+						text: "“View signed copy” opens the full agreement as it was signed, with the signer's name, the time, their date of birth and delivery location (rentals), and the IP address and device they signed from. Use “Print or save as PDF” to keep a copy or show it to your insurer."
+					},
+					{
+						type: "note",
+						text: "Signed agreements can't be edited or deleted from the dashboard, and a booking with signatures can't be deleted from the database either. If someone signed with a mistake, ask them to tell you by email and keep that with the booking's notes."
+					}
+				]
+			},
+			{
+				id: "older-bookings",
+				title: "Bookings made before online signing",
+				blocks: [
+					{
+						type: "p",
+						text: "Bookings made before online signing started show as not signed too. To get them signed, open the booking and either press “Resend … email” (the email now includes the signing button) or use “Copy signing link” and send it yourself. If they signed a paper form instead, note that in “Admin notes”."
+					}
+				]
+			},
+			{
+				id: "changing-wording",
+				title: "Changing the agreement wording",
+				blocks: [
+					{
+						type: "p",
+						text: "The agreement and waiver wording can't be edited from the dashboard; ask your web developer. Each signed copy keeps the exact wording and version it was signed with, so changing the wording later never changes what someone already agreed to."
 					}
 				]
 			}
@@ -695,6 +795,10 @@ export const sections: Section[] = [
 					{
 						type: "p",
 						text: "Request received, confirmed and reminder emails include the prices and total, say nothing has been charged, and include the cancellation policy from the website's FAQ. Every customer email invites them to reply with questions or changes."
+					},
+					{
+						type: "p",
+						text: "Until a booking is fully signed, its request received, confirmed and reminder emails also ask the customer to sign, with a “Sign the rental agreement” or “Sign the waiver” button. A drop-in group's emails say how many have signed so far. Once everyone has signed, the button disappears."
 					}
 				]
 			},
@@ -717,7 +821,7 @@ export const sections: Section[] = [
 					},
 					{
 						type: "p",
-						text: "Each booking gets one reminder at most. If sending fails, it's tried again the next day. Rental reminders ask the customer to have a flat, clear spot ready and someone around at drop-off; drop-in reminders suggest bringing a towel, water and something warm."
+						text: "Each booking gets one reminder at most. If sending fails, it's tried again the next day. Rental reminders ask the customer to have a flat, clear spot ready and someone around at drop-off, and include the “Using your sauna” tips (lighting the fire, safety, and Colwyn's phone number); drop-in reminders suggest bringing a towel, water and something warm. Reminders for bookings that aren't fully signed also have the signing button."
 					}
 				]
 			},
@@ -810,6 +914,10 @@ export const sections: Section[] = [
 					{
 						type: "p",
 						text: "Either way they're reminded to check their junk folder if the email doesn't arrive, and that nothing has been charged."
+					},
+					{
+						type: "p",
+						text: "The same screen asks them to sign: “One last step: sign the rental agreement” (or liability waiver) with a “Sign the rental agreement” or “Sign the waiver” button, and a note that they can also do it later from their email. See “How customers sign”."
 					}
 				]
 			},
