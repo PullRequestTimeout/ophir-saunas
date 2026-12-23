@@ -40,7 +40,7 @@ const rental: Rental = {
 	],
 	total_cents: 55500,
 	source: "website",
-	manage_token: "",
+	manage_token: "00000000-0000-4000-8000-00000000000a",
 	reminder_sent_at: null,
 	created_at: new Date().toISOString()
 };
@@ -59,7 +59,7 @@ const dropIn: DropInWithDay = {
 	price_cents: 2500,
 	total_cents: 7500,
 	source: "website",
-	manage_token: "",
+	manage_token: "00000000-0000-4000-8000-00000000000b",
 	reminder_sent_at: null,
 	created_at: new Date().toISOString(),
 	day: { date: addDays(localToday(), 5), location: "Centennial Park, Rossland", notes: "Parking on Spokane St." }
@@ -67,11 +67,15 @@ const dropIn: DropInWithDay = {
 
 const kinds: CustomerEmailKind[] = ["received", "confirmed", "declined", "cancelled", "reminder"];
 
+// Previews show the "Sign" button as a customer who hasn't signed yet would see it (one of three signed, for the drop-in)
+const rentalSigning = { signed: 0, required: 1 };
+const dropInSigning = { signed: 1, required: dropIn.party_size };
+
 export const load: PageServerLoad = () => {
 	const emails = [
-		...kinds.map((kind) => ({ id: `rental-${kind}`, label: `Rental: ${kind}`, ...rentalCustomerEmail(kind, rental) })),
+		...kinds.map((kind) => ({ id: `rental-${kind}`, label: `Rental: ${kind}`, ...rentalCustomerEmail(kind, rental, rentalSigning) })),
 		{ id: "rental-owner", label: "Rental: owner notification", ...rentalOwnerEmail({ ...rental, status: "pending" }) },
-		...kinds.map((kind) => ({ id: `drop-in-${kind}`, label: `Drop-in: ${kind}`, ...dropInCustomerEmail(kind, dropIn) })),
+		...kinds.map((kind) => ({ id: `drop-in-${kind}`, label: `Drop-in: ${kind}`, ...dropInCustomerEmail(kind, dropIn, dropInSigning) })),
 		{ id: "drop-in-owner", label: "Drop-in: owner notification", ...dropInOwnerEmail(dropIn) }
 	];
 	return { emails, emailConfigured: emailConfigured() };

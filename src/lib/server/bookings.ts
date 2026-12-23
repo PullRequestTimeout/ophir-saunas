@@ -9,8 +9,10 @@ import {
 	rentalCustomerEmail,
 	rentalOwnerEmail,
 	type CustomerEmailKind,
-	type DropInWithDay
+	type DropInWithDay,
+	type SigningStatus
 } from "$lib/server/email/templates";
+import { waiverStatus } from "$lib/server/waivers";
 import type { Rental } from "$lib/types/booking";
 
 export type { DropInWithDay };
@@ -49,13 +51,23 @@ async function ownerEmail() {
 	return data?.owner_email ?? "";
 }
 
+/** Signing progress for the email's "Sign" button; a lookup failure just leaves the button out, never the email */
+async function signing(type: BookingType, booking: { id: string; party_size?: number }): Promise<SigningStatus | undefined> {
+	try {
+		return await waiverStatus(type, booking);
+	} catch (err) {
+		console.error("Loading waiver status failed", err);
+		return undefined;
+	}
+}
+
 /** Emails the customer about their rental; resolves to whether it was sent */
 export async function emailRentalCustomer(kind: CustomerEmailKind, rental: Rental) {
-	return sendEmail(rental.customer_email, rentalCustomerEmail(kind, rental), { replyTo: await ownerEmail() });
+	return sendEmail(rental.customer_email, rentalCustomerEmail(kind, rental, await signing("rental", rental)), { replyTo: await ownerEmail() });
 }
 
 export async function emailDropInCustomer(kind: CustomerEmailKind, booking: DropInWithDay) {
-	return sendEmail(booking.customer_email, dropInCustomerEmail(kind, booking), { replyTo: await ownerEmail() });
+	return sendEmail(booking.customer_email, dropInCustomerEmail(kind, booking, await signing("drop-in", booking)), { replyTo: await ownerEmail() });
 }
 
 /** The customer email that matches a booking's current status */
@@ -66,16 +78,19 @@ export function statusEmailKind(status: Rental["status"]): CustomerEmailKind {
 /** Tells the customer and the owner about a new website booking. Failures are logged, never thrown. */
 export async function notifyNewRental(rental: Rental) {
 	const owner = await ownerEmail();
+	// A brand-new booking has no signatures yet
+	const unsigned = { signed: 0, required: 1 };
 	await Promise.allSettled([
-		sendEmail(rental.customer_email, rentalCustomerEmail(statusEmailKind(rental.status), rental), { replyTo: owner }),
+		sendEmail(rental.customer_email, rentalCustomerEmail(statusEmailKind(rental.status), rental, unsigned), { replyTo: owner }),
 		sendEmail(owner, rentalOwnerEmail(rental), { replyTo: rental.customer_email })
 	]);
 }
 
 export async function notifyNewDropIn(booking: DropInWithDay) {
 	const owner = await ownerEmail();
+	const unsigned = { signed: 0, required: booking.party_size };
 	await Promise.allSettled([
-		sendEmail(booking.customer_email, dropInCustomerEmail(statusEmailKind(booking.status), booking), { replyTo: owner }),
+		sendEmail(booking.customer_email, dropInCustomerEmail(statusEmailKind(booking.status), booking, unsigned), { replyTo: owner }),
 		sendEmail(owner, dropInOwnerEmail(booking), { replyTo: booking.customer_email })
 	]);
 }

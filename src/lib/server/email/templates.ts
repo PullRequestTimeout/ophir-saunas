@@ -3,6 +3,7 @@
 
 import { env as publicEnv } from "$env/dynamic/public";
 import { homeFaqs } from "$lib/data/faqs";
+import { SAUNA_USE_INFO } from "$lib/data/agreements";
 import { dropInSlotLabels, type DropInBooking, type DropInDay, type Rental } from "$lib/types/booking";
 import { formatCents, formatDate, formatTime } from "$lib/utils/format";
 import { CONTACT_EMAIL, renderEmail, type EmailContent } from "./render";
@@ -11,7 +12,16 @@ export type CustomerEmailKind = "received" | "confirmed" | "declined" | "cancell
 
 export type DropInWithDay = DropInBooking & { day: Pick<DropInDay, "date" | "location" | "notes"> };
 
-const siteUrl = () => (publicEnv.PUBLIC_SITE_URL || "https://ophirsaunas.ca").replace(/\/$/, "");
+export const siteUrl = () => (publicEnv.PUBLIC_SITE_URL || "https://ophirsaunas.ca").replace(/\/$/, "");
+
+/** The page where a booking's rental agreement or waivers are signed */
+export const signUrl = (token: string) => `${siteUrl()}/sign/${token}`;
+
+/** How many of the signatures a booking needs are in; without it, emails leave out the signing link */
+export interface SigningStatus {
+	signed: number;
+	required: number;
+}
 
 const cancellationPolicy = homeFaqs.find((faq) => faq.question.toLowerCase().includes("cancellation"))?.answer[0]?.content;
 
@@ -71,20 +81,44 @@ const customerCopy: Record<CustomerEmailKind, { subject: string; heading: string
 	}
 };
 
+/** The intro line and button asking the customer to sign, while signatures are still missing on an active booking */
+function signingRequest(active: boolean, token: string, signing: SigningStatus | undefined, dropIn: boolean) {
+	if (!active || !token || !signing || signing.signed >= signing.required) return null;
+	if (!dropIn) {
+		return {
+			intro: "Before your rental, please sign the rental agreement using the button below. It takes about a minute.",
+			button: { label: "Sign the rental agreement", url: signUrl(token) }
+		};
+	}
+	if (signing.required === 1) {
+		return {
+			intro: "Before your session, please sign the liability waiver using the button below. It takes about a minute.",
+			button: { label: "Sign the waiver", url: signUrl(token) }
+		};
+	}
+	return {
+		intro: `Everyone in your group needs to sign the liability waiver before the session. Sign using the button below, then share the link with your group. So far ${signing.signed} of ${signing.required} have signed.`,
+		button: { label: "Sign the waiver", url: signUrl(token) }
+	};
+}
+
 function customerEmail(
 	kind: CustomerEmailKind,
-	name: string,
+	booking: { customer_name: string; manage_token: string },
 	base: Omit<EmailContent, "subject" | "heading" | "intro" | "preheader">,
 	when: string,
+	signing: SigningStatus | undefined,
 	dropIn = false
 ) {
 	const copy = customerCopy[kind];
 	const active = kind === "received" || kind === "confirmed" || kind === "reminder";
+	const sign = signingRequest(active, booking.manage_token, signing, dropIn);
 	return renderEmail({
 		subject: `${copy.subject} (${when})`,
 		preheader: `${copy.heading}: ${when}`,
 		heading: copy.heading,
-		intro: copy.intro(firstName(name), dropIn),
+		intro: [...copy.intro(firstName(booking.customer_name), dropIn), ...(sign ? [sign.intro] : [])],
+		button: sign?.button,
 		...base,
 		outro: [
 			...(active ? [paymentLine, ...(cancellationPolicy ? [`Cancellation policy: ${cancellationPolicy}`] : [])] : []),
@@ -94,29 +128,35 @@ function customerEmail(
 	});
 }
 
-export function rentalCustomerEmail(kind: CustomerEmailKind, rental: Rental) {
+export function rentalCustomerEmail(kind: CustomerEmailKind, rental: Rental, signing?: SigningStatus) {
 	const active = kind === "received" || kind === "confirmed" || kind === "reminder";
 	return customerEmail(
 		kind,
-		rental.customer_name,
+		rental,
 		{
 			details: rentalDetails(rental),
 			items: active ? rental.line_items : undefined,
 			total: active ? { label: kind === "received" ? "Estimated total" : "Total", cents: rental.total_cents } : undefined,
 			outro:
 				kind === "reminder"
-					? ["Please make sure there's a flat, clear spot for the sauna and someone is around at drop-off so we can walk you through it."]
+					? [
+							"Please make sure there's a flat, clear spot for the sauna and someone is around at drop-off so we can walk you through it.",
+							`${SAUNA_USE_INFO.title}:`,
+							...SAUNA_USE_INFO.paragraphs,
+							`Reach out to ${SAUNA_USE_INFO.contact.name} at ${SAUNA_USE_INFO.contact.phone} with any questions or concerns while you have the sauna.`
+						]
 					: []
 		},
-		formatDate(rental.delivery_date)
+		formatDate(rental.delivery_date),
+		signing
 	);
 }
 
-export function dropInCustomerEmail(kind: CustomerEmailKind, booking: DropInWithDay) {
+export function dropInCustomerEmail(kind: CustomerEmailKind, booking: DropInWithDay, signing?: SigningStatus) {
 	const active = kind === "received" || kind === "confirmed" || kind === "reminder";
 	return customerEmail(
 		kind,
-		booking.customer_name,
+		booking,
 		{
 			details: dropInDetails(booking),
 			items: active
@@ -126,6 +166,7 @@ export function dropInCustomerEmail(kind: CustomerEmailKind, booking: DropInWith
 			outro: kind === "reminder" ? ["Bring a towel, water and something warm to change into afterwards."] : []
 		},
 		`${formatDate(booking.day.date)}, ${dropInSlotLabels[booking.slot]}`,
+		signing,
 		true
 	);
 }
