@@ -4,7 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 declare global {
 	namespace App {
-		// interface Error {}
+		interface Error {
+			message: string;
+			// Set by handleError in hooks.server.ts for unexpected errors, so a customer can quote it and it can be found in the logs
+			errorId?: string;
+		}
 		// Only set on /admin routes (see hooks.server.ts)
 		interface Locals {
 			supabase: SupabaseClient;

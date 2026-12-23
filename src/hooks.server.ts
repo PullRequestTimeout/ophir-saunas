@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { redirect, type Handle } from "@sveltejs/kit";
+import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
 import { env as publicEnv } from "$env/dynamic/public";
 import { env } from "$env/dynamic/private";
 
@@ -57,4 +57,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (isSigningRoute) response.headers.set("Referrer-Policy", "no-referrer");
 
 	return response;
+};
+
+// Runs only for unexpected errors (bugs, outages) and unmatched URLs; errors thrown with error(status, message) skip it and
+// keep their own message. Unexpected ones are logged with a short reference that the error page shows, so a customer can
+// quote it and it can be found in the Netlify function logs; their details never reach the browser.
+export const handleError: HandleServerError = ({ error, event, status, message }) => {
+	if (status < 500) return { message };
+
+	const errorId = crypto.randomUUID().slice(0, 8);
+	console.error(`[${errorId}] ${event.request.method} ${event.url.pathname} failed:`, error);
+	return { message: "Internal Error", errorId };
 };

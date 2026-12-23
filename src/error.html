@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Static fallback SvelteKit serves when the app itself can't render (an error in hooks.server.ts handle, the root layout or an
+     endpoint). Kept self-contained so it works even then; colours and font match static/global.css. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Something went wrong | Ophir Mobile Saunas</title>
+		<link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg" />
+		<style>
+			@font-face {
+				font-family: "Abigail";
+				src:
+					url("/assets/fonts/Abigail-Bold.woff2") format("woff2"),
+					url("/assets/fonts/Abigail-Bold.woff") format("woff");
+				font-display: swap;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+
+			body {
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 1rem;
+				padding: 2rem 1rem;
+				text-align: center;
+				background-color: #ebc797;
+				color: #383838;
+				font-family:
+					-apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, Cantarell, Ubuntu, roboto, noto, helvetica, arial,
+					sans-serif;
+				font-size: 18px;
+				line-height: 1.4;
+			}
+
+			img {
+				width: 64px;
+				height: auto;
+			}
+
+			.status,
+			h1 {
+				font-family: "Abigail", serif;
+				line-height: 1;
+			}
+
+			.status {
+				font-size: clamp(5rem, 18vw, 10rem);
+				color: #936639;
+			}
+
+			h1 {
+				font-size: clamp(2rem, 6vw, 4rem);
+				color: #414833;
+			}
+
+			p {
+				max-width: 60ch;
+			}
+
+			a {
+				display: inline-block;
+				margin-top: 0.5rem;
+				padding: 0.35rem 1.5rem 0.5rem;
+				border-radius: 20px;
+				background-color: #414833;
+				color: #fff;
+				font-weight: 600;
+				text-decoration: none;
+			}
+
+			a:hover {
+				background-color: #64704e;
+			}
+
+			a:focus-visible {
+				outline: 3px solid #414833;
+				outline-offset: 2px;
+			}
+
+			small {
+				font-size: 14px;
+			}
+		</style>
+	</head>
+	<body>
+		<img src="/assets/svgs/logo.svg" alt="Ophir Mobile Saunas" />
+		<p class="status" aria-hidden="true">%sveltekit.status%</p>
+		<h1>Something went wrong</h1>
+		<p>We hit a problem loading this page. Please try again in a moment, or email us at info@ophirsaunas.ca if it keeps happening.</p>
+		<a href="/">Back to home</a>
+		<small>%sveltekit.error.message%</small>
+	</body>
+</html>

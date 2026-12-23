@@ -1011,6 +1011,24 @@ export const sections: Section[] = [
 						text: "Days with bookings can't be moved or hidden, and a booked session can't be unticked, until those bookings are cancelled. Days that have ever had a booking can't be deleted. Untick “Open for bookings” to hide it instead."
 					}
 				]
+			},
+			{
+				id: "error-page",
+				title: "A page shows “Something went wrong” or “Not found”",
+				blocks: [
+					{
+						type: "p",
+						text: "“Not found” means the page or booking doesn't exist, usually from an old or mistyped link. Use “Back to overview” and find it from the Bookings list instead."
+					},
+					{
+						type: "p",
+						text: "“Something went wrong” means the page couldn't load, often because the database or another service was briefly unavailable. Press “Try again”. If it keeps happening, note the error reference shown on the page and pass it to your web developer: it matches an entry in the site's logs."
+					},
+					{
+						type: "p",
+						text: "Customers see the same kind of page on the public site, with “Back to home” and “Contact us” buttons. If a customer quotes a reference from it, pass that on too."
+					}
+				]
 			}
 		]
 	}
