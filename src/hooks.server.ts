@@ -47,10 +47,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		filterSerializedResponseHeaders: (name) => name === "content-range" || name === "x-supabase-api-version"
 	});
 
-	if (isAdminRoute) {
+	// Signing pages (/sign/<token>) show a customer's booking, so like the admin they're never cached or indexed, and the
+	// token in the URL isn't leaked to other sites through the Referer header.
+	const isSigningRoute = event.url.pathname.startsWith("/sign/");
+	if (isAdminRoute || isSigningRoute) {
 		response.headers.set("X-Robots-Tag", "noindex, nofollow");
 		response.headers.set("Cache-Control", "private, no-store");
 	}
+	if (isSigningRoute) response.headers.set("Referrer-Policy", "no-referrer");
 
 	return response;
 };

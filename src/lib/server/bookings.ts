@@ -1,5 +1,6 @@
 // Loading bookings and emailing about them, shared by the public booking endpoints, the admin and the reminders job.
 
+import { z } from "zod";
 import { db } from "$lib/server/supabase";
 import { sendEmail } from "$lib/server/email/send";
 import {
@@ -28,6 +29,19 @@ export async function getDropIn(id: string) {
 	const { data, error } = await db().from("drop_in_bookings").select(DROP_IN_SELECT).eq("id", id).maybeSingle<DropInWithDay>();
 	if (error) throw error;
 	return data;
+}
+
+/** The booking a signing link (its manage_token) belongs to, or null */
+export async function getBookingByToken(
+	token: string
+): Promise<{ type: "rental"; booking: Rental } | { type: "drop-in"; booking: DropInWithDay } | null> {
+	if (!z.uuid().safeParse(token).success) return null;
+	const rental = await db().from("rentals").select("*").eq("manage_token", token).maybeSingle<Rental>();
+	if (rental.error) throw rental.error;
+	if (rental.data) return { type: "rental", booking: rental.data };
+	const dropIn = await db().from("drop_in_bookings").select(DROP_IN_SELECT).eq("manage_token", token).maybeSingle<DropInWithDay>();
+	if (dropIn.error) throw dropIn.error;
+	return dropIn.data ? { type: "drop-in", booking: dropIn.data } : null;
 }
 
 async function ownerEmail() {

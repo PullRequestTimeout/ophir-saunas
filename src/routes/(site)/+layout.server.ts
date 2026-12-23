@@ -8,7 +8,8 @@ const NOTICE_DAYS = 30;
 
 export const load: LayoutServerLoad = async ({ setHeaders }) => {
 	// A short cache keeps public pages fast while banner and price edits still show within a minute.
-	// Set here for every page, since setting the same header again in a page load throws.
+	// Set here for every page, since setting the same header again in a page load throws. hooks.server.ts overrides
+	// it for signing pages, which are personal.
 	setHeaders({ "cache-control": "public, max-age=60" });
 
 	const today = localToday();
