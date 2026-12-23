@@ -112,8 +112,7 @@
 	button.secondary {
 		background-color: transparent;
 		border: none;
-		padding: calc(0.35rem + var(--border-width)) calc(1.5rem + var(--border-width)) calc(0.5rem + var(--border-width))
-			calc(1.5rem + var(--border-width));
+		/* Same padding as the filled button: the inset shadow draws inside it, so the two are the same size side by side */
 		box-shadow: inset 0 0 0 var(--border-width) var(--color-primary);
 		color: var(--color-primary);
 		transition: color 0.4s ease-out;
