@@ -15,6 +15,8 @@ export type Step = "service" | "package" | "date" | "delivery" | "addons" | "ses
 export interface BookingResult {
 	status: BookingStatus;
 	total_cents: number;
+	/** Where the customer signs the rental agreement or waiver, after booking */
+	signUrl: string | null;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -234,7 +236,12 @@ export class BookingFlow extends AvailabilityMonths {
 			const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 			const data = await res.json().catch(() => ({}));
 			if (res.ok) {
-				this.result = { status: data.booking.status, total_cents: data.booking.total_cents };
+				const token = data.booking.manage_token;
+				this.result = {
+					status: data.booking.status,
+					total_cents: data.booking.total_cents,
+					signUrl: typeof token === "string" ? `/sign/${token}` : null
+				};
 				this.step = "success";
 				return;
 			}

@@ -192,7 +192,8 @@
 		{#if flow.options && flow.step !== "service"}
 			<footer>
 				{#if flow.step === "success"}
-					<PrimaryButton text="Done" onAction={closeBookingModal} />
+					<!-- Secondary while the success step offers signing, so that stays the one primary action -->
+					<PrimaryButton text="Done" primary={!flow.result?.signUrl} onAction={closeBookingModal} />
 				{:else}
 					<button type="button" class="back" onclick={() => flow.back()}>
 						<span class="material-icons" aria-hidden="true">arrow_back</span>Back

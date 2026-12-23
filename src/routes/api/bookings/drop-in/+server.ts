@@ -50,6 +50,8 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			booking: {
 				id: data.id,
 				status: data.status,
+				// Lets the success step link straight to signing the waiver
+				manage_token: data.manage_token,
 				slot: data.slot,
 				party_size: data.party_size,
 				price_cents: data.price_cents,

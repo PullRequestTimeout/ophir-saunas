@@ -53,6 +53,8 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			booking: {
 				id: data.id,
 				status: data.status,
+				// Lets the success step link straight to signing the rental agreement
+				manage_token: data.manage_token,
 				package_name: data.package_name,
 				delivery_date: data.delivery_date,
 				delivery_time: data.delivery_time,
