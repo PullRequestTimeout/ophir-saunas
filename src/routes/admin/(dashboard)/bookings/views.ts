@@ -20,4 +20,6 @@ export interface BookingRow {
 	summary: string;
 	status: BookingStatus;
 	total_cents: number;
+	/** e.g. "Waiver not signed" or "Waivers: 1 of 3", while an upcoming booking still needs signatures */
+	waiverNote: string | null;
 }

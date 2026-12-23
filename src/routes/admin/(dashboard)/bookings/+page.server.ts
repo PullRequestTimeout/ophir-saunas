@@ -22,16 +22,26 @@ export const load: PageServerLoad = async ({ url }) => {
 	const ascending = view === "upcoming" || view === "requests";
 	const matches = search ? `customer_name.ilike.%${search}%,customer_email.ilike.%${search}%,customer_phone.ilike.%${search}%` : null;
 
+	// Missing signatures only matter for bookings that haven't happened yet
+	const waiverNote = (signatures: { count: number }[] | undefined, required: number, rental: boolean) => {
+		if (view !== "upcoming" && view !== "requests") return null;
+		const signed = signatures?.[0]?.count ?? 0;
+		if (signed >= required) return null;
+		if (signed === 0 || required === 1) return rental ? "Agreement not signed" : "Waiver not signed";
+		return `Waivers: ${signed} of ${required}`;
+	};
+	type Signatures = { waiver_signatures?: { count: number }[] };
+
 	const rentalsQuery = async () => {
 		let query = db()
 			.from("rentals")
-			.select("id, status, package_name, nights, delivery_date, pickup_date, customer_name, total_cents")
+			.select("id, status, package_name, nights, delivery_date, pickup_date, customer_name, total_cents, waiver_signatures(count)")
 			.in("status", statuses);
 		// A rental stays "upcoming" until it's picked up
 		if (view === "upcoming") query = query.gte("pickup_date", today);
 		if (view === "past") query = query.lt("pickup_date", today);
 		if (matches) query = query.or(matches);
-		const { data, error: dbError } = await query.order("delivery_date", { ascending }).limit(LIMIT).returns<Rental[]>();
+		const { data, error: dbError } = await query.order("delivery_date", { ascending }).limit(LIMIT).returns<(Rental & Signatures)[]>();
 		if (dbError) throw dbError;
 		return data.map(
 			(r): BookingRow => ({
@@ -42,7 +52,8 @@ export const load: PageServerLoad = async ({ url }) => {
 				customer: r.customer_name,
 				summary: r.package_name,
 				status: r.status,
-				total_cents: r.total_cents
+				total_cents: r.total_cents,
+				waiverNote: waiverNote(r.waiver_signatures, 1, true)
 			})
 		);
 	};
@@ -50,7 +61,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const dropInsQuery = async () => {
 		let query = db()
 			.from("drop_in_bookings")
-			.select("id, status, slot, party_size, customer_name, total_cents, drop_in_days!inner(date)")
+			.select("id, status, slot, party_size, customer_name, total_cents, drop_in_days!inner(date), waiver_signatures(count)")
 			.in("status", statuses);
 		if (view === "upcoming") query = query.gte("drop_in_days.date", today);
 		if (view === "past") query = query.lt("drop_in_days.date", today);
@@ -58,7 +69,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		const { data, error: dbError } = await query
 			.order("created_at", { ascending: false })
 			.limit(LIMIT)
-			.returns<(DropInBooking & { drop_in_days: { date: string } })[]>();
+			.returns<(DropInBooking & Signatures & { drop_in_days: { date: string } })[]>();
 		if (dbError) throw dbError;
 		return data.map(
 			(b): BookingRow => ({
@@ -69,7 +80,8 @@ export const load: PageServerLoad = async ({ url }) => {
 				customer: b.customer_name,
 				summary: `Drop-in, ${dropInSlotLabels[b.slot]} · ${b.party_size} ${b.party_size === 1 ? "person" : "people"}`,
 				status: b.status,
-				total_cents: b.total_cents
+				total_cents: b.total_cents,
+				waiverNote: waiverNote(b.waiver_signatures, b.party_size, false)
 			})
 		);
 	};

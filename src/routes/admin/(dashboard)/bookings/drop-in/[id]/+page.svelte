@@ -6,6 +6,7 @@
 	import BookingActions from "../../BookingActions.svelte";
 	import CustomerCard from "../../CustomerCard.svelte";
 	import NotesForm from "../../NotesForm.svelte";
+	import WaiverCard from "../../WaiverCard.svelte";
 	import { dropInSlotLabels } from "$lib/types/booking";
 	import { formatCents, formatDate, formatTimestamp } from "$lib/utils/format";
 
@@ -69,6 +70,7 @@
 		</section>
 
 		<CustomerCard {booking} />
+		<WaiverCard rental={false} {...data.waiver} />
 	</div>
 
 	<div class="column">

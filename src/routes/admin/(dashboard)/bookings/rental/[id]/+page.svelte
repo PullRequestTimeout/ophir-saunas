@@ -6,6 +6,7 @@
 	import BookingActions from "../../BookingActions.svelte";
 	import CustomerCard from "../../CustomerCard.svelte";
 	import NotesForm from "../../NotesForm.svelte";
+	import WaiverCard from "../../WaiverCard.svelte";
 	import { formatCents, formatDate, formatTime, formatTimestamp } from "$lib/utils/format";
 
 	let { data, form } = $props();
@@ -91,6 +92,7 @@
 		</section>
 
 		<CustomerCard booking={rental} />
+		<WaiverCard rental={true} {...data.waiver} />
 	</div>
 
 	<div class="column">

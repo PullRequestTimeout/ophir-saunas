@@ -78,7 +78,10 @@
 							<td class="nowrap">{formatDate(row.date)}{row.endDate ? ` – ${formatDate(row.endDate)}` : ""}</td>
 							<td><a class="text-link" href="/admin/bookings/{row.type}/{row.id}">{row.customer}</a></td>
 							<td>{row.summary}</td>
-							<td><span class="badge {row.status}">{row.status}</span></td>
+							<td>
+								<span class="badge {row.status}">{row.status}</span>
+								{#if row.waiverNote}<span class="badge waiver">{row.waiverNote}</span>{/if}
+							</td>
 							<td class="amount">{formatCents(row.total_cents)}</td>
 						</tr>
 					{/each}
@@ -116,6 +119,14 @@
 	}
 
 	td.nowrap {
+		white-space: nowrap;
+	}
+
+	/* Sits under the status badge */
+	span.badge.waiver {
+		display: table;
+		margin-top: var(--spacing-xs);
+		border-style: dashed;
 		white-space: nowrap;
 	}
 </style>
