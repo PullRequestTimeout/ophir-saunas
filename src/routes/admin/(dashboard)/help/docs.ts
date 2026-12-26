@@ -276,7 +276,7 @@ export const sections: Section[] = [
 					},
 					{
 						type: "p",
-						text: "On a drop-in for more than one person, the signing page shows how many have signed (e.g. “2 of 4 people have signed”) and a “Share this link” button, so the person who booked can send it to their group. After a rental agreement is signed, the page shows the “Using your sauna” tips: lighting the fire, safety, and Colwyn's phone number."
+						text: "On a drop-in for more than one person, the signing page shows how many have signed (e.g. “2 of 4 people have signed”) and a “Share this link” button, so the person who booked can send it to their group. After a rental agreement is signed, the page shows the “Using your sauna” tips: lighting the fire, safety, and how to email Colwyn."
 					},
 					{
 						type: "p",
@@ -821,7 +821,7 @@ export const sections: Section[] = [
 					},
 					{
 						type: "p",
-						text: "Each booking gets one reminder at most. If sending fails, it's tried again the next day. Rental reminders ask the customer to have a flat, clear spot ready and someone around at drop-off, and include the “Using your sauna” tips (lighting the fire, safety, and Colwyn's phone number); drop-in reminders suggest bringing a towel, water and something warm. Reminders for bookings that aren't fully signed also have the signing button."
+						text: "Each booking gets one reminder at most. If sending fails, it's tried again the next day. Rental reminders ask the customer to have a flat, clear spot ready and someone around at drop-off, and include the “Using your sauna” tips (lighting the fire, safety, and how to email Colwyn); drop-in reminders suggest bringing a towel, water and something warm. Reminders for bookings that aren't fully signed also have the signing button."
 					}
 				]
 			},

@@ -143,7 +143,7 @@ export function rentalCustomerEmail(kind: CustomerEmailKind, rental: Rental, sig
 							"Please make sure there's a flat, clear spot for the sauna and someone is around at drop-off so we can walk you through it.",
 							`${SAUNA_USE_INFO.title}:`,
 							...SAUNA_USE_INFO.paragraphs,
-							`Reach out to ${SAUNA_USE_INFO.contact.name} at ${SAUNA_USE_INFO.contact.phone} with any questions or concerns while you have the sauna.`
+							`Reach out to ${SAUNA_USE_INFO.contact.name} at ${SAUNA_USE_INFO.contact.email} with any questions or concerns while you have the sauna.`
 						]
 					: []
 		},

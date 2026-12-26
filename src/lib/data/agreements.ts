@@ -69,7 +69,7 @@ export const SAUNA_USE_INFO = {
 		"Please ensure the wood box remains 3 meters away from the burning cavity.",
 		"Please use the fire extinguisher provided if there are any unforeseen incidents."
 	],
-	contact: { name: "Colwyn", phone: "250-608-4034" }
+	contact: { name: "Colwyn", email: "info@ophirsaunas.ca" }
 };
 
 /** The plain-text record of exactly what was signed, stored with each signature */

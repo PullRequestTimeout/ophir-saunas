@@ -109,7 +109,7 @@
 				{/each}
 				<p>
 					Reach out to {SAUNA_USE_INFO.contact.name} with any questions or concerns:
-					<a href="tel:{SAUNA_USE_INFO.contact.phone.replace(/\D/g, '')}">{SAUNA_USE_INFO.contact.phone}</a>
+					<a href="mailto:{SAUNA_USE_INFO.contact.email}">{SAUNA_USE_INFO.contact.email}</a>
 				</p>
 				<p>Enjoy.</p>
 			</div>
