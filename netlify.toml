@@ -1,3 +1,10 @@
 [build]
 	command = "npm run build"
 	publish = "build"
+
+# The sandbox database (dev site only) loads these files at runtime, so make sure they're deployed with the server function.
+[functions]
+	included_files = [
+		"node_modules/@electric-sql/pglite/dist/*.{wasm,data}",
+		"node_modules/@electric-sql/pglite/dist/pgcrypto.tar.gz"
+	]

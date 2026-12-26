@@ -1,12 +1,20 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env as publicEnv } from "$env/dynamic/public";
 import { env } from "$env/dynamic/private";
+import { sandboxEnabled } from "$lib/server/sandbox/enabled";
 
 let client: SupabaseClient | undefined;
 
 // Server-only client using the secret key. It bypasses RLS, so only use it after validating input
 // (public endpoints) or checking the admin session (admin routes). Created lazily so builds don't need the env vars.
 export function db(): SupabaseClient {
+	// The sandbox answers the same requests from its own database. Imported only when it's on, so the live site never loads it.
+	if (sandboxEnabled()) {
+		client ??= createClient("http://sandbox.invalid", "sandbox", {
+			auth: { persistSession: false, autoRefreshToken: false },
+			global: { fetch: async (input, init) => (await import("$lib/server/sandbox")).sandboxFetch(input, init) }
+		});
+	}
 	client ??= createClient(publicEnv.PUBLIC_SUPABASE_URL!, env.SUPABASE_SECRET_KEY!, {
 		auth: { persistSession: false, autoRefreshToken: false }
 	});

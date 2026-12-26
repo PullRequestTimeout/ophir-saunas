@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { redirect, type Handle, type HandleServerError } from "@sveltejs/kit";
 import { env as publicEnv } from "$env/dynamic/public";
 import { env } from "$env/dynamic/private";
+import { sandboxEnabled } from "$lib/server/sandbox/enabled";
 
 const adminEmails = () =>
 	(env.ADMIN_EMAILS ?? "")
@@ -14,14 +15,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Only admin routes need a session-aware client; public pages and booking endpoints use the server client in $lib/server/supabase.
 	if (isAdminRoute) {
-		event.locals.supabase = createServerClient(publicEnv.PUBLIC_SUPABASE_URL!, publicEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-			cookies: {
-				getAll: () => event.cookies.getAll(),
-				setAll: (cookiesToSet) => {
-					cookiesToSet.forEach(({ name, value, options }) => event.cookies.set(name, value, { ...options, path: "/" }));
-				}
-			}
-		});
+		event.locals.supabase = sandboxEnabled()
+			? (await import("$lib/server/sandbox/auth")).sandboxAuth(event.cookies)
+			: createServerClient(publicEnv.PUBLIC_SUPABASE_URL!, publicEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+					cookies: {
+						getAll: () => event.cookies.getAll(),
+						setAll: (cookiesToSet) => {
+							cookiesToSet.forEach(({ name, value, options }) => event.cookies.set(name, value, { ...options, path: "/" }));
+						}
+					}
+				});
 
 		// getClaims() verifies the JWT, unlike getSession() which trusts the cookie.
 		event.locals.getAdmin = async () => {
@@ -50,7 +53,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Signing pages (/sign/<token>) show a customer's booking, so like the admin they're never cached or indexed, and the
 	// token in the URL isn't leaked to other sites through the Referer header.
 	const isSigningRoute = event.url.pathname.startsWith("/sign/");
-	if (isAdminRoute || isSigningRoute) {
+	if (isAdminRoute || isSigningRoute || sandboxEnabled()) {
 		response.headers.set("X-Robots-Tag", "noindex, nofollow");
 		response.headers.set("Cache-Control", "private, no-store");
 	}

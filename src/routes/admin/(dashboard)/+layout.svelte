@@ -69,6 +69,20 @@
 		</div>
 	</header>
 	<main id="main" tabindex="-1">
+		{#if data.sandbox}
+			<form
+				class="sandbox"
+				method="POST"
+				action="/admin/sandbox/reset"
+				onsubmit={(event) => {
+					if (!confirm("Reset the sandbox? Everything added here is replaced with the sample bookings, for everyone using it."))
+						event.preventDefault();
+				}}
+			>
+				<p><strong>Sandbox.</strong> Try anything: these bookings aren't real, and no emails are sent.</p>
+				<button class="btn" type="submit">Reset sandbox</button>
+			</form>
+		{/if}
 		{@render children()}
 	</main>
 </div>
@@ -265,6 +279,17 @@
 		flex-direction: column;
 		gap: var(--spacing-l);
 		min-width: 0;
+	}
+
+	form.sandbox {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-s);
+		padding: var(--spacing-s) var(--spacing-m);
+		border-radius: 14px;
+		background-color: var(--color-background-tan);
 	}
 
 	main:focus {

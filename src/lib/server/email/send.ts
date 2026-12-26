@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { env } from "$env/dynamic/private";
+import { sandboxEnabled } from "$lib/server/sandbox/enabled";
 
 export interface Email {
 	subject: string;
@@ -9,8 +10,9 @@ export interface Email {
 
 let client: Resend | undefined;
 
-/** Whether a real Resend key is configured; without one, emails are logged instead of sent */
+/** Whether emails really go out: there's a Resend key and this isn't the sandbox. Otherwise they're logged instead. */
 export function emailConfigured() {
+	if (sandboxEnabled()) return false;
 	const key = env.RESEND_API_KEY;
 	return !!key && key !== "re_...";
 }
@@ -22,7 +24,7 @@ export function emailConfigured() {
 export async function sendEmail(to: string, email: Email, options: { replyTo?: string } = {}): Promise<boolean> {
 	if (!to) return false;
 	if (!emailConfigured()) {
-		console.info(`[email] Not sent (RESEND_API_KEY isn't set): "${email.subject}" to ${to}`);
+		console.info(`[email] Not sent (no RESEND_API_KEY, or this is the sandbox): "${email.subject}" to ${to}`);
 		return false;
 	}
 
