@@ -1013,6 +1013,20 @@ export const sections: Section[] = [
 				]
 			},
 			{
+				id: "sandbox",
+				title: "The page says “Sandbox”",
+				blocks: [
+					{
+						type: "p",
+						text: "You're on the practice copy of the site, not the live one. Its bookings are made up and shared by everyone who uses it, and no emails are sent, so you can try anything. Your real bookings are at ophirsaunas.ca/admin."
+					},
+					{
+						type: "p",
+						text: "“Reset sandbox” replaces everything added there with a fresh set of sample bookings dated around today."
+					}
+				]
+			},
+			{
 				id: "error-page",
 				title: "A page shows “Something went wrong” or “Not found”",
 				blocks: [
